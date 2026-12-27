@@ -1073,6 +1073,7 @@ class SourceCodeTransformer:
         has_type_checking_import = False
         has_future_annotations = False
         existing_type_checking_if: Optional[ast.If] = None
+        existing_tc_body_indent = "    "
 
         for n in ast.walk(tree):
             if isinstance(n, ast.ImportFrom) and n.module == "__future__":
@@ -1087,7 +1088,13 @@ class SourceCodeTransformer:
                     or (isinstance(n.test, ast.Attribute) and n.test.attr == "TYPE_CHECKING")
                 )
                 if is_tc:
-                    existing_type_checking_if = n
+                    first_body = n.body[0]
+                    first_prefix = lines[first_body.lineno - 1][: first_body.col_offset]
+                    # Skip inline suites (`if TYPE_CHECKING: import x` or `if (...): import x`)
+                    # that do not start on their own indented line.
+                    if first_body.lineno != n.lineno and not first_prefix.strip():
+                        existing_type_checking_if = n
+                        existing_tc_body_indent = first_prefix
 
         # 1. Compute removal / split edit for the target import
         primary_edit, extracted_stmt, is_full_delete = SourceCodeTransformer.build_import_extraction_edit(
@@ -1123,6 +1130,11 @@ class SourceCodeTransformer:
         if existing_type_checking_if:
             last_body_node = existing_type_checking_if.body[-1]
             insert_line = getattr(last_body_node, "end_lineno", last_body_node.lineno)
+            # Reuse the exact leading whitespace of the existing guarded suite (spaces or tabs),
+            # not a fixed 4 spaces.
+            body_import = "\n".join(
+                existing_tc_body_indent + ln if ln.strip() else "" for ln in stmt_lines
+            )
             edits.append(
                 FileEdit(
                     file_path=file_path,
@@ -1130,7 +1142,7 @@ class SourceCodeTransformer:
                     start_col=len(lines[insert_line - 1]),
                     end_line=insert_line,
                     end_col=len(lines[insert_line - 1]),
-                    replacement="\n" + indented_import,
+                    replacement="\n" + body_import,
                     original_text="",
                 )
             )
