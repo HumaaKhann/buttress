@@ -63,8 +63,6 @@ def report_cmd(
 ) -> None:
     """Generate detailed dependency and usage reports for a module or package."""
     config, _ = resolve_project_configuration(ctx)
-    if external:
-        config.include_external = True
     analysis_service = AnalysisService()
 
     scan_result = analysis_service.scan_project(ctx, config)

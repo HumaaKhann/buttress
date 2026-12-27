@@ -44,6 +44,21 @@ forbidden_modules = ["pkg.app"]
     return tmp_path
 
 
+@pytest.fixture
+def project_with_mixed_imports(tmp_path: Path) -> Path:
+    """Create a project mixing internal, stdlib and third-party imports."""
+    src = tmp_path / "src" / "pkg"
+    src.mkdir(parents=True)
+    (src / "__init__.py").write_text("", encoding="utf-8")
+    (src / "app.py").write_text("import os\nimport click\nfrom pkg import repo\n", encoding="utf-8")
+    (src / "repo.py").write_text(
+        "import sqlite3\nimport pydantic\nfrom pkg import util\n", encoding="utf-8"
+    )
+    (src / "util.py").write_text("import logging\n", encoding="utf-8")
+    (tmp_path / "buttress.toml").write_text('source_roots = ["src"]\n', encoding="utf-8")
+    return tmp_path
+
+
 class TestCliCommands:
     def test_cli_version(self, cli_runner: CliRunner) -> None:
         result = cli_runner.invoke(cli, ["--version"])
@@ -514,6 +529,27 @@ class TestCliCommands:
         )
         assert res_conflict.exit_code == 1
 
+    @pytest.mark.parametrize(
+        ("module", "expected_external"),
+        [("pkg.app", ["click"]), ("pkg.repo", ["pydantic"]), ("pkg.util", [])],
+    )
+    def test_cli_report_external_keeps_internal_dependencies_unchanged(
+        self,
+        cli_runner: CliRunner,
+        project_with_mixed_imports: Path,
+        module: str,
+        expected_external: list[str],
+    ) -> None:
+        args = ["-r", str(project_with_mixed_imports), "report", module, "-f", "json"]
+        normal = cli_runner.invoke(cli, args)
+        external = cli_runner.invoke(cli, [*args, "--external"])
+        assert normal.exit_code == 0, normal.output
+        assert external.exit_code == 0, external.output
 
-
+        normal_data = json.loads(normal.output)
+        external_data = json.loads(external.output)
+        assert external_data.pop("external_dependencies") == expected_external
+        assert external_data == normal_data
+        for key in ("direct_dependencies", "transitive_dependencies"):
+            assert all(dep.startswith("pkg.") for dep in external_data[key])
 
