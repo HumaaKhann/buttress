@@ -23,6 +23,7 @@ Please follow these rules when updating this file:
 - [ff66ccff](https://github.com/ff66ccff)
 - [gauravkangale](https://github.com/gauravkangale)
 - [jay23606](https://github.com/jay23606)
+- [Jayz-yu](https://github.com/Jayz-yu)
 - [kunaltaydetayde7552-ship-it](https://github.com/kunaltaydetayde7552-ship-it)
 - [Meenu55](https://github.com/Meenu55)
 - [mourya-2007](https://github.com/mourya-2007)
