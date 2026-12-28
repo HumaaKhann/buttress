@@ -11,6 +11,7 @@ from rich.console import Console
 
 from buttress.api.project import Project
 from buttress.application.context import ApplicationContext
+from buttress.cli.errors import get_exit_code_and_title
 from buttress.domain.exceptions import ButtressError
 from buttress.server.server import start_server
 
@@ -44,8 +45,9 @@ def show(
     try:
         project = Project.open(root=effective_root, config=effective_config, profile=effective_profile)
     except ButtressError as exc:
-        err_console.print(f"[bold red]Configuration Error:[/bold red] {exc}")
-        sys.exit(3)
+        exit_code, title = get_exit_code_and_title(exc)
+        err_console.print(f"[bold red]{title}:[/bold red] {exc}")
+        sys.exit(exit_code)
     except Exception as exc:
         err_console.print(f"[bold red]Error:[/bold red] Could not open project: {exc}")
         sys.exit(5)
