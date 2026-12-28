@@ -1,0 +1,34 @@
+# Contributors
+
+Thank you to everyone who has contributed to Buttress.
+
+## Adding Your Name
+
+First-time contributors should add their GitHub username and profile link to the list below when submitting their first pull request.
+
+Please follow these rules when updating this file:
+
+- List all other contributors in alphabetical order by GitHub username (case-insensitive).
+- Only add your own entry if it is not already present.
+- Never edit, replace, rename, or remove another contributor's entry.
+- Do not modify existing contributors' usernames or profile links.
+- Avoid duplicate entries.
+
+## Contributor List
+
+- [v3ravani](https://github.com/v3ravani) (Repository Owner)
+- [adiincode](https://github.com/adiincode)
+- [Ankitkeshri03](https://github.com/Ankitkeshri03)
+- [BlaZe08-Dev](https://github.com/BlaZe08-Dev)
+- [ff66ccff](https://github.com/ff66ccff)
+- [jay23606](https://github.com/jay23606)
+- [kunaltaydetayde7552-ship-it](https://github.com/kunaltaydetayde7552-ship-it)
+- [Meenu55](https://github.com/Meenu55)
+- [mourya-2007](https://github.com/mourya-2007)
+- [MugdhoAI](https://github.com/MugdhoAI)
+- [namanraii](https://github.com/namanraii)
+- [pranshulrajyan](https://github.com/pranshulrajyan)
+- [priyanshi-100506](https://github.com/priyanshi-100506)
+- [simplyhasrat](https://github.com/simplyhasrat)
+- [surya57596](https://github.com/surya57596)
+- [wanwujiehuyi-web](https://github.com/wanwujiehuyi-web)

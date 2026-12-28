@@ -156,6 +156,17 @@ WOCS contributors must follow the same [AI-Assisted Contribution Rules](#ai-assi
 - Keep discussions public where practical.
 - Avoid unnecessary or duplicate issues and PRs.
 
+## Contributors
+
+First-time contributors should add their GitHub username and profile link to [CONTRIBUTORS.md](CONTRIBUTORS.md) when submitting their first pull request.
+
+- Keep the repository owner (`v3ravani`) at the top of the list.
+- List all other contributors in alphabetical order by GitHub username (case-insensitive).
+- Only add your own entry if it is not already present.
+- Never edit, replace, rename, or remove another contributor's entry.
+- Do not modify existing contributors' usernames or profile links.
+- Avoid duplicate entries.
+
 ## Support Buttress
 
 If you find Buttress useful or enjoyed contributing, consider giving the [Buttress GitHub repository](https://github.com/v3ravani/buttress) a star — it helps others discover the project. Completely optional, and thank you for being part of the community!
