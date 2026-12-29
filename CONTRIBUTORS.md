@@ -19,6 +19,7 @@ Please follow these rules when updating this file:
 - [v3ravani](https://github.com/v3ravani) (Repository Owner)
 - [AadiEnd](https://github.com/AadiEnd)
 - [adiincode](https://github.com/adiincode)
+- [AnandPandey](https://github.com/AnandPandey)
 - [Ankitkeshri03](https://github.com/Ankitkeshri03)
 - [BlaZe08-Dev](https://github.com/BlaZe08-Dev)
 - [ff66ccff](https://github.com/ff66ccff)
