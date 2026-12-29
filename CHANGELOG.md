@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Prevent unsafe lazy import remediation when a function docstring
+  shares a line with another statement.
+- Account for variadic parameter annotations in synchronous and
+  asynchronous functions during lazy import analysis.
 
 ### Fixed
 - **Case-Sensitive Module, Policy, and Suppression Pattern Matching (#195)**: Replaced `fnmatch.fnmatch()` with `fnmatch.fnmatchcase()` in `src/buttress/domain/module.py`, `src/buttress/domain/policy.py`, and `src/buttress/domain/suppression.py` so glob matching is case-sensitive on Windows as well as Linux/macOS, with regression tests in `tests/unit/test_domain_models.py`.
