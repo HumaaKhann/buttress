@@ -23,6 +23,7 @@ Please follow these rules when updating this file:
 - [BlaZe08-Dev](https://github.com/BlaZe08-Dev)
 - [ff66ccff](https://github.com/ff66ccff)
 - [gauravkangale](https://github.com/gauravkangale)
+- [ishannkc](https://github.com/ishannkc)
 - [jay23606](https://github.com/jay23606)
 - [Jayz-yu](https://github.com/Jayz-yu)
 - [Krish231204](https://github.com/Krish231204)
