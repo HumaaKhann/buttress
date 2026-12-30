@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Account for variadic parameter annotations in synchronous and
   asynchronous functions during lazy import analysis.
 
+### Added
+- **Local LSP diagnostic adapter foundation (#5)**: Reuse project analysis for local, UTF-16 LSP diagnostic notifications, stale URI clearing and cancellation. This independent integration does not add a watch mode or full language server command. See [adapter documentation](docs/lsp-diagnostics.md).
+
 ### Fixed
 - **Most-Specific Source Dependency Policy (#191)**: Apply `depends_on` and `cannot_depend_on` from the most specific matching source policy, using wildcard fallback only for unconfigured sources. Preserve aggregation of distinct deprecated-dependency directives from matching policies, including global wildcard directives, without duplicate reports.
 - **SQLite Cache Session Safety (#189)**: Cache sessions propagate caller exceptions without destructive recovery, roll back failed work, and reuse thread-local connections for graph operations, cache clearing, statistics, and integrity verification.
