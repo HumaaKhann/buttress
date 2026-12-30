@@ -42,6 +42,7 @@ Please follow these rules when updating this file:
 - [ShashankS1011](https://github.com/ShashankS1011)
 - [shreya-learn-explores](https://github.com/shreya-learn-explores)
 - [simplyhasrat](https://github.com/simplyhasrat)
+- [SohailMulla](https://github.com/SohailMulla)
 - [Subhadip-Paul2006](https://github.com/Subhadip-Paul2006)
 - [sumeetguptas30-cyber](https://github.com/sumeetguptas30-cyber)
 - [surya57596](https://github.com/surya57596)
