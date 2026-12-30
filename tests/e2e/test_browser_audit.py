@@ -2081,21 +2081,32 @@ unmatched_ignore_severity = "info"
             page.select_option("#sel-rem-scope", "file")
             page.wait_for_selector("#sel-rem-file option[value='src/ecommerce/domain.py']", state="attached")
             page.select_option("#sel-rem-file", "src/ecommerce/domain.py")
+            expect(page.locator("#rem-suggestions-list")).to_contain_text("FileDomainRule")
             expect(page.locator("#btn-fix-all")).to_be_enabled()
             page.click("#btn-fix-all")
-            page.click("#confirm-modal-accept")
-            expect(page.locator("#btn-fix-all")).to_be_enabled()
+            with page.expect_response("**/api/v1/remediations/apply") as file_apply_resp:
+                page.click("#confirm-modal-accept")
+            assert file_apply_resp.value.status == 200
+            expect(page.locator("#toast-region .toast")).to_have_count(1)
+            expect(page.locator("#toast-region")).to_contain_text("Batch fix applied")
+            expect(page.locator("#rem-suggestions-list")).to_contain_text("FileDomainRule")
             assert apply_payloads[-1]["scope"] == "file"
             assert apply_payloads[-1]["file"] == "src/ecommerce/domain.py"
             assert "contract" not in apply_payloads[-1]
 
-            page.select_option("#sel-rem-scope", "contract")
+            with page.expect_response("**/api/v1/contracts") as contracts_resp:
+                page.select_option("#sel-rem-scope", "contract")
+            assert contracts_resp.value.status == 200
             page.wait_for_selector("#sel-rem-contract option[value='Core Layering']", state="attached")
             page.select_option("#sel-rem-contract", "Core Layering")
+            expect(page.locator("#rem-suggestions-list")).to_contain_text("Core Layering")
             expect(page.locator("#btn-fix-all")).to_be_enabled()
             page.click("#btn-fix-all")
-            page.click("#confirm-modal-accept")
-            expect(page.locator("#btn-fix-all")).to_be_enabled()
+            with page.expect_response("**/api/v1/remediations/apply") as contract_apply_resp:
+                page.click("#confirm-modal-accept")
+            assert contract_apply_resp.value.status == 200
+            expect(page.locator("#toast-region .toast")).to_have_count(2)
+            expect(page.locator("#rem-suggestions-list")).to_contain_text("Core Layering")
             assert apply_payloads[-1]["scope"] == "contract"
             assert apply_payloads[-1]["contract"] == "Core Layering"
             assert "file" not in apply_payloads[-1]
