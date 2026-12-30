@@ -1967,3 +1967,140 @@ unmatched_ignore_severity = "info"
             assert page_errors == []
         finally:
             context.close()
+
+    def test_remediation_apply_all_forwards_active_scope_filter(
+        self, audit_project: tuple[ButtressServer, str, Path], browser: Browser
+    ) -> None:
+        """Verify Apply All Safe forwards active file/contract filters to POST /api/v1/remediations/apply."""
+        _, url, _ = audit_project
+        context = browser.new_context(viewport={"width": 1440, "height": 900})
+        page = context.new_page()
+        console_errors: list[str] = []
+        page_errors: list[str] = []
+        apply_payloads: list[dict[str, object]] = []
+
+        page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
+
+        def make_proposal(fid: str, rule: str, file_path: str) -> dict[str, object]:
+            return {
+                "proposal_id": f"prop-{fid}",
+                "finding_id": fid,
+                "rule_name": rule,
+                "file_path": file_path,
+                "fixability": "automatic",
+                "safety": "safe",
+                "explanation": f"Fix {rule}",
+                "diff": {
+                    "added_lines": 1,
+                    "removed_lines": 1,
+                    "unified_diff": f"--- a/{file_path}\n+++ b/{file_path}\n@@ -1 +1 @@\n-old\n+new\n",
+                },
+            }
+
+        plans = {
+            ("project", None, None): {
+                "scope": "project",
+                "total_files": 2,
+                "eligible_proposals_count": 2,
+                "safe_eligible_proposals_count": 2,
+                "proposals": [
+                    make_proposal("f-domain", "FileDomainRule", "src/ecommerce/domain.py"),
+                    make_proposal("f-web", "FileWebRule", "src/ecommerce/web.py"),
+                ],
+            },
+            ("file", "src/ecommerce/domain.py", None): {
+                "scope": "file",
+                "total_files": 1,
+                "eligible_proposals_count": 1,
+                "safe_eligible_proposals_count": 1,
+                "proposals": [make_proposal("f-domain", "FileDomainRule", "src/ecommerce/domain.py")],
+            },
+            ("contract", None, "Core Layering"): {
+                "scope": "contract",
+                "total_files": 1,
+                "eligible_proposals_count": 1,
+                "safe_eligible_proposals_count": 1,
+                "proposals": [make_proposal("c-layers", "Core Layering", "src/ecommerce/web.py")],
+            },
+        }
+        previews = {
+            p["finding_id"]: p
+            for plan in plans.values()
+            for p in plan["proposals"]  # type: ignore[index]
+        }
+
+        def handle_plan(route) -> None:  # type: ignore[no-untyped-def]
+            qs = parse_qs(urlparse(route.request.url).query)
+            scope = qs.get("scope", [""])[0]
+            file_arg = qs.get("file", [None])[0]
+            contract_arg = qs.get("contract", [None])[0]
+            route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps(plans[(scope, file_arg, contract_arg)]),
+            )
+
+        def handle_apply(route) -> None:  # type: ignore[no-untyped-def]
+            apply_payloads.append(json.loads(route.request.post_data or "{}"))
+            route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps(
+                    {
+                        "status": "applied",
+                        "transaction": {"tx_id": "tx-test"},
+                        "verification": {"passed": True, "message": "ok"},
+                    }
+                ),
+            )
+
+        page.route("**/api/v1/remediations/plan*", handle_plan)
+        page.route(
+            "**/api/v1/remediations/preview/*",
+            lambda route: route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps(previews[urlparse(route.request.url).path.rsplit("/", 1)[-1]]),
+            ),
+        )
+        page.route("**/api/v1/remediations/apply", handle_apply)
+        page.route(
+            "**/api/v1/contracts",
+            lambda route: route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps({"contracts": [{"name": "Core Layering"}]}),
+            ),
+        )
+
+        try:
+            page.goto(f"{url}#remediation", wait_until="networkidle")
+            page.wait_for_selector("#rem-suggestions-list .item-list-btn", state="visible")
+
+            page.select_option("#sel-rem-scope", "file")
+            page.wait_for_selector("#sel-rem-file option[value='src/ecommerce/domain.py']", state="attached")
+            page.select_option("#sel-rem-file", "src/ecommerce/domain.py")
+            expect(page.locator("#btn-fix-all")).to_be_enabled()
+            page.click("#btn-fix-all")
+            page.click("#confirm-modal-accept")
+            expect(page.locator("#btn-fix-all")).to_be_enabled()
+            assert apply_payloads[-1]["scope"] == "file"
+            assert apply_payloads[-1]["file"] == "src/ecommerce/domain.py"
+            assert "contract" not in apply_payloads[-1]
+
+            page.select_option("#sel-rem-scope", "contract")
+            page.wait_for_selector("#sel-rem-contract option[value='Core Layering']", state="attached")
+            page.select_option("#sel-rem-contract", "Core Layering")
+            expect(page.locator("#btn-fix-all")).to_be_enabled()
+            page.click("#btn-fix-all")
+            page.click("#confirm-modal-accept")
+            expect(page.locator("#btn-fix-all")).to_be_enabled()
+            assert apply_payloads[-1]["scope"] == "contract"
+            assert apply_payloads[-1]["contract"] == "Core Layering"
+            assert "file" not in apply_payloads[-1]
+
+            assert console_errors == []
+            assert page_errors == []
+        finally:
+            context.close()

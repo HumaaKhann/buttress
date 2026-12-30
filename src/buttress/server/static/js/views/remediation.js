@@ -592,6 +592,10 @@ export async function renderRemediation(container, { isStale }) {
   });
 
   btnFixAll.addEventListener("click", async () => {
+    const scope = scopeSelect.value;
+    if ((scope === "file" && !fileSelect.value) || (scope === "contract" && !contractSelect.value)) {
+      return;
+    }
     const safeProposals = (currentPlan?.proposals || []).filter(
       (p) => p.fixability === "automatic" && p.safety === "safe" && !p.blocked_reason
     );
@@ -604,12 +608,18 @@ export async function renderRemediation(container, { isStale }) {
     });
     if (!ok) return;
     try {
-      const res = await API.applyRemediation({
-        scope: scopeSelect.value,
+      const applyPayload = {
+        scope,
         include_stale: Boolean(includeStaleCheck?.checked),
         safe_only: true,
         selected_proposal_ids: safeProposals.map((p) => p.proposal_id),
-      });
+      };
+      if (scope === "file") {
+        applyPayload.file = fileSelect.value;
+      } else if (scope === "contract") {
+        applyPayload.contract = contractSelect.value;
+      }
+      const res = await API.applyRemediation(applyPayload);
       await resetOptionsAfterMutation();
       showRemediationApplyToast(res, "Batch fix applied");
       await Promise.all([loadPlan(), loadHistory()]);
